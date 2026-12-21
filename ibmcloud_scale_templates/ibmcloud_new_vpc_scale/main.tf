@@ -126,6 +126,7 @@ module "scale_instances" {
   ces_ip_cidr                              = var.ces_ip_cidr
   ces_ips_per_node                         = var.ces_ips_per_node
   ces_client_cidr_blocks                   = local.ces_client_cidr_blocks
+  remote_cluster_cidr_blocks               = var.remote_cluster_cidr_blocks
   ces_network_mode                         = var.ces_network_mode
   client_ip_ranges                         = var.client_ip_ranges
   client_security_group_id                 = var.client_security_group_id
