@@ -210,18 +210,21 @@ data "ibm_kms_key" "storage_volume" {
 
 data "ibm_is_volumes" "existing" {}
 
-# Supported volume bandwidth QoS modes of each instance profile in use.
-data "ibm_is_instance_profile" "volume_bandwidth_qos" {
-  for_each = toset(local.volume_bandwidth_qos_profiles)
-  name     = each.value
+# Supported volume bandwidth QoS modes of the storage instance profile.
+data "ibm_is_instance_profile" "storage" {
+  count = var.storage_vol_bandwidth_qos_mode != null && local.storage_or_combined ? 1 : 0
+  name  = var.storage_cluster_instance_type
 }
 
-# Rejects, at plan time, a volume_bandwidth_qos_mode the instance profiles do not support.
-resource "terraform_data" "volume_bandwidth_qos_guard" {
+# Rejects, at plan time, a QoS mode the storage instance profile does not support.
+resource "terraform_data" "storage_vol_bandwidth_qos_guard" {
   lifecycle {
     precondition {
-      condition     = length(local.volume_bandwidth_qos_unsupported) == 0
-      error_message = "volume_bandwidth_qos_mode is \"${var.volume_bandwidth_qos_mode == null ? "" : var.volume_bandwidth_qos_mode}\", which these instance profiles do not support: ${join(", ", local.volume_bandwidth_qos_unsupported)}. Choose profiles that support it, or leave volume_bandwidth_qos_mode null."
+      condition = alltrue([
+        for profile in data.ibm_is_instance_profile.storage :
+        contains(try(profile.volume_bandwidth_qos_modes[0].values, []), var.storage_vol_bandwidth_qos_mode)
+      ])
+      error_message = "The storage instance profile ${var.storage_cluster_instance_type} does not support storage_vol_bandwidth_qos_mode \"${coalesce(var.storage_vol_bandwidth_qos_mode, "null")}\". Choose a profile that supports it, or leave storage_vol_bandwidth_qos_mode null."
     }
   }
 }
@@ -282,7 +285,7 @@ module "storage_cluster_instances" {
   vpc_id                            = var.vpc_id
   zone                              = each.value["zone"]
   total_volume_bandwidth            = local.effective_storage_vol_bandwidth
-  volume_bandwidth_qos_mode         = var.volume_bandwidth_qos_mode
+  volume_bandwidth_qos_mode         = var.storage_vol_bandwidth_qos_mode
   orchestrator_server               = var.orchestrator_server
   orchestrator_port                 = var.orchestrator_port
   orchestrator_workload_secret      = var.orchestrator_workload_secret
@@ -309,7 +312,7 @@ module "storage_cluster_tie_breaker_instance" {
   vpc_id                            = var.vpc_id
   zone                              = each.value["zone"]
   total_volume_bandwidth            = null
-  volume_bandwidth_qos_mode         = var.volume_bandwidth_qos_mode
+  volume_bandwidth_qos_mode         = null
   orchestrator_server               = var.orchestrator_server
   orchestrator_port                 = var.orchestrator_port
   orchestrator_workload_secret      = var.orchestrator_workload_secret
@@ -358,7 +361,6 @@ module "protocol_instances" {
   ces_network_mode                  = var.ces_network_mode
   ces_trusted_profile_id            = try(ibm_iam_trusted_profile.ces[0].id, null)
   total_volume_bandwidth            = local.effective_protocol_vol_bandwidth
-  volume_bandwidth_qos_mode         = var.volume_bandwidth_qos_mode
   tags                              = var.tags
   ssh_key_id                        = try(ibm_is_ssh_key.storage_ssh_key[0].id, null)
   vpc_id                            = var.vpc_id

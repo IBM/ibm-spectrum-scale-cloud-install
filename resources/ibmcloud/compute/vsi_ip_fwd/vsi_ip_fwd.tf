@@ -44,7 +44,6 @@ variable "orchestrator_server" {}
 variable "orchestrator_port" {}
 variable "orchestrator_workload_secret" {}
 variable "total_volume_bandwidth" {}
-variable "volume_bandwidth_qos_mode" {}
 
 locals {
   # CES NIC and Trusted Profile link only in same_account mode
@@ -72,9 +71,6 @@ resource "ibm_is_instance" "itself" {
   # Reserve Mbps for volume I/O on protocol/CES nodes (default 800 Mbps).
   # IBM Cloud automatically assigns the remainder to the NIC.
   total_volume_bandwidth = var.total_volume_bandwidth
-
-  # "pooled" or "weighted". Null uses the instance profile's default mode.
-  volume_bandwidth_qos_mode = var.volume_bandwidth_qos_mode
 
   # Primary NIC: Cluster & Management Traffic
   primary_network_attachment {

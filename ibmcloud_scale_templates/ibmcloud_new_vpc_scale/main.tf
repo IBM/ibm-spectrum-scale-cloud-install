@@ -111,8 +111,8 @@ module "scale_instances" {
   storage_volume_iops                      = var.storage_volume_iops
   storage_volume_mbps                      = var.storage_volume_mbps
   storage_vol_bandwidth                    = var.storage_vol_bandwidth
+  storage_vol_bandwidth_qos_mode           = var.storage_vol_bandwidth_qos_mode
   protocol_vol_bandwidth                   = var.protocol_vol_bandwidth
-  volume_bandwidth_qos_mode                = var.volume_bandwidth_qos_mode
   total_compute_cluster_instances          = var.total_compute_cluster_instances
   compute_cluster_image_id                 = var.compute_vsi_osimage_id
   compute_cluster_instance_type            = var.compute_vsi_profile

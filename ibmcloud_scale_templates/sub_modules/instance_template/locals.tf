@@ -160,18 +160,4 @@ locals {
 
   # Protocol nodes: user input or default 800 Mbps.
   effective_protocol_vol_bandwidth = var.protocol_vol_bandwidth
-
-  # Instance profiles that receive volume_bandwidth_qos_mode: storage, tie-breaker
-  # (Multi-AZ only) and protocol. Empty when the mode is not set.
-  volume_bandwidth_qos_profiles = var.volume_bandwidth_qos_mode == null ? [] : distinct(concat(
-    length(local.storage_vm_zone_map) > 0 ? [var.storage_cluster_instance_type] : [],
-    length(local.storage_tie_vm_zone_map) > 0 ? [var.storage_cluster_tiebreaker_instance_type] : [],
-    length(local.protocol_vm_subnet_map) > 0 ? [var.protocol_instance_type] : [],
-  ))
-
-  # Profiles that do not list the requested mode among their supported modes.
-  volume_bandwidth_qos_unsupported = [
-    for name, profile in data.ibm_is_instance_profile.volume_bandwidth_qos :
-    name if !contains(try(profile.volume_bandwidth_qos_modes[0].values, []), coalesce(var.volume_bandwidth_qos_mode, "weighted"))
-  ]
 }
