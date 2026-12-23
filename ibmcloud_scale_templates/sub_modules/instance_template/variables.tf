@@ -236,6 +236,18 @@ variable "protocol_vol_bandwidth" {
   description = "Bandwidth (Mbps) reserved for volume I/O on each protocol/CES VSI. Default 800 Mbps."
 }
 
+variable "volume_bandwidth_qos_mode" {
+  type        = string
+  nullable    = true
+  default     = null
+  description = "Volume bandwidth allocation mode for storage and protocol VSIs: 'pooled' (volume bandwidth shared across all attached volumes) or 'weighted' (bandwidth divided per volume). Leave null to use the instance profile's default."
+
+  validation {
+    condition     = var.volume_bandwidth_qos_mode == null || contains(["pooled", "weighted"], coalesce(var.volume_bandwidth_qos_mode, "weighted"))
+    error_message = "volume_bandwidth_qos_mode must be null, \"pooled\" or \"weighted\"."
+  }
+}
+
 variable "compute_cluster_image_id" {
   type        = string
   default     = "ibm-redhat-8-3-minimal-amd64-3"

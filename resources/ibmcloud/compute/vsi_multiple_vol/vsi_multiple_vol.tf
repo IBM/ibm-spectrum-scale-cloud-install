@@ -30,6 +30,7 @@ variable "orchestrator_server" {}
 variable "orchestrator_port" {}
 variable "orchestrator_workload_secret" {}
 variable "total_volume_bandwidth" {}
+variable "volume_bandwidth_qos_mode" {}
 
 # Resolves the CRN of your KMS key for boot volume encryption
 data "ibm_kms_key" "itself" {
@@ -55,6 +56,9 @@ resource "ibm_is_instance" "itself" {
   # Reserve Mbps for volume I/O. IBM Cloud automatically assigns the remainder
   # to the NIC as total_network_bandwidth (Computed-only — cannot be set explicitly).
   total_volume_bandwidth = var.total_volume_bandwidth
+
+  # "pooled" or "weighted". Null uses the instance profile's default mode.
+  volume_bandwidth_qos_mode = var.volume_bandwidth_qos_mode
 
   primary_network_attachment {
     name = format("%s-pna", var.name_prefix)
