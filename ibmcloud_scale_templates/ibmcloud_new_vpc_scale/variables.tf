@@ -204,6 +204,17 @@ variable "storage_vol_bandwidth" {
   EOT
 }
 
+variable "storage_vol_bandwidth_qos_mode" {
+  type        = string
+  default     = null
+  description = "Volume bandwidth allocation mode for the storage VSIs: 'pooled' (data volumes share the volume bandwidth) or 'weighted' (bandwidth divided per volume). Leave null to use the instance profile's default. Applied only when a VSI is created: changing it does not update existing nodes."
+
+  validation {
+    condition     = var.storage_vol_bandwidth_qos_mode == null || contains(["pooled", "weighted"], coalesce(var.storage_vol_bandwidth_qos_mode, "weighted"))
+    error_message = "storage_vol_bandwidth_qos_mode must be null, \"pooled\" or \"weighted\"."
+  }
+}
+
 variable "protocol_vol_bandwidth" {
   type        = number
   default     = 800
