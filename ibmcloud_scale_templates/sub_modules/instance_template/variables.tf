@@ -305,6 +305,12 @@ variable "ces_client_cidr_blocks" {
   description = "CIDR blocks of NFS clients allowed to reach the CES IPs."
 }
 
+variable "remote_cluster_cidr_blocks" {
+  type        = list(string)
+  default     = []
+  description = "CIDR blocks of other clusters allowed to reach the daemon port, the command port range and the administration port."
+}
+
 variable "protocol_instance_type" {
   type        = string
   default     = "cx2-2x4"

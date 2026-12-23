@@ -336,6 +336,17 @@ variable "ces_client_cidr_blocks" {
   description = "Extra NFS client CIDR blocks (e.g. VPN, Transit Gateway). Storage and protocol subnets are always allowed."
 }
 
+variable "remote_cluster_cidr_blocks" {
+  type        = list(string)
+  default     = []
+  description = "CIDR blocks of other clusters that mount this cluster's file systems, or whose file systems this cluster mounts or caches over the cluster protocol. Each may reach the daemon port (1191), the command port range (60000-61000) and the administration port (50052), both ways when the other cluster allows the same."
+
+  validation {
+    condition     = alltrue([for cidr in var.remote_cluster_cidr_blocks : can(cidrhost(cidr, 0))])
+    error_message = "Each remote_cluster_cidr_blocks entry must be an IPv4 CIDR block, e.g. 10.20.0.0/18."
+  }
+}
+
 variable "total_gateway_instances" {
   type        = number
   default     = 0

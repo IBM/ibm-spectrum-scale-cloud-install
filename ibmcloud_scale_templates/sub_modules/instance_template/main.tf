@@ -25,33 +25,30 @@ module "protocol_security_group" {
   resource_group_id = var.resource_group_id
 }
 
-# Create security rules to enable scale/gpfs traffic within compute/storage instances.
+# Allow all traffic between the cluster's own instances. Which node talks to
+# which on what port depends on where each component is placed, so a port list
+# goes stale as soon as one moves or is added.
 module "scale_cluster_ingress_security_rule" {
   source                   = "../../../resources/ibmcloud/security/security_rule_sg"
   enable_rule              = true
   security_group_id        = module.cluster_security_group.sec_group_id
   sg_direction             = "inbound"
   source_security_group_id = module.cluster_security_group.sec_group_id
-  rules = concat(
-    [for port in local.tcp_port_scale_cluster : {
-      protocol = "tcp"
-      port_min = tonumber(port)
-      port_max = tonumber(port)
-    }],
-    [{
-      protocol = "tcp"
-      port_min = local.gpfs_ephemeral_port_range.port_min
-      port_max = local.gpfs_ephemeral_port_range.port_max
-    }],
-    [for port in local.udp_port_scale_cluster : {
-      protocol = "udp"
-      port_min = tonumber(port)
-      port_max = tonumber(port)
-    }],
-    [{
-      protocol = "icmp"
-    }]
-  )
+  rules                    = [{ protocol = "icmp_tcp_udp" }]
+}
+
+# Allow other clusters to mount or cache this cluster's file systems.
+module "remote_cluster_ingress_security_rule" {
+  source            = "../../../resources/ibmcloud/security/security_rule"
+  enable_rule       = length(var.remote_cluster_cidr_blocks) > 0
+  security_group_id = module.cluster_security_group.sec_group_id
+  sg_direction      = "inbound"
+  remote_ip_addr    = var.remote_cluster_cidr_blocks
+  rules = [for ports in local.remote_cluster_port_ranges : {
+    protocol = "tcp"
+    port_min = ports[0]
+    port_max = ports[1]
+  }]
 }
 
 # Create security rules to enable direct connection to scale cluster
@@ -115,17 +112,14 @@ module "scale_cluster_egress_security_rule" {
   remote_ip_addr     = ["0.0.0.0/0"]
 }
 
+# Allow all traffic between the protocol nodes' CES interfaces.
 module "protocol_cluster_security_rule" {
   source                   = "../../../resources/ibmcloud/security/security_rule_sg"
   enable_rule              = local.ces_same_account
   security_group_id        = module.protocol_security_group.sec_group_id
   sg_direction             = "inbound"
   source_security_group_id = module.protocol_security_group.sec_group_id
-  rules = [for port in local.protocol_traffic_ports : {
-    protocol = "tcp"
-    port_min = port
-    port_max = port
-  }]
+  rules                    = [{ protocol = "icmp_tcp_udp" }]
 }
 
 # Allow NFS clients to reach the CES IPs

@@ -7,18 +7,9 @@ locals {
   storage_and_gateway    = contains(["Storage-only", "Combined-compute-storage"], var.cluster_type) && var.total_gateway_instances > 0
   create_placement_group = length(var.vpc_availability_zones) == 1 && var.enable_placement_group
 
-  # Internode scale firewall ports
-  tcp_port_scale_cluster = ["22", "1191", "47080", "4444", "4739", "9080", "9081", "80", "443", "50052"]
-  udp_port_scale_cluster = ["47443", "4739"]
-
-  # GPFS ephemeral RPC port range used for internode daemon traffic
-  gpfs_ephemeral_port_range = {
-    port_min = 60000
-    port_max = 61000
-  }
-
-  # Internode protocol ports (CTDB traffic)
-  protocol_traffic_ports = [4379]
+  # Ports another cluster uses to mount or cache this one: daemon, the
+  # default tscCmdPortRange, and the administration daemon.
+  remote_cluster_port_ranges = [[1191, 1191], [60000, 61000], [50052, 50052]]
 
   # NFS ports (TCP/UDP): nfsd, rpcbind, statd/mountd/rquotad/nlm
   nfs_port_ranges = [[2049, 2049], [111, 111], [32765, 32769]]
