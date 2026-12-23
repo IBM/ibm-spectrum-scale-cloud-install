@@ -4,7 +4,7 @@
 #    3. (Compute, Storage) Instances along with Instance store attachments to storage instances
 
 locals {
-  # NFS clients: storage and protocol subnets plus extra ranges
+  # NFS and S3 clients: storage and protocol subnets plus extra ranges
   ces_client_cidr_blocks = distinct([
     for cidr in concat(
       [for idx in range(length(var.vpc_availability_zones)) : element(var.vpc_storage_cluster_private_subnets_cidr_blocks, idx)],

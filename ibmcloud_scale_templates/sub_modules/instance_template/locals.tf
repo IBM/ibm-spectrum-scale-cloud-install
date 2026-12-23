@@ -23,6 +23,9 @@ locals {
   # NFS ports (TCP/UDP): nfsd, rpcbind, statd/mountd/rquotad/nlm
   nfs_port_ranges = [[2049, 2049], [111, 111], [32765, 32769]]
 
+  # S3 port (HTTPS), the CES S3 default
+  s3_port = 6443
+
   # Subnet/zone selection helpers - get first two or all if less than two
   first_two_zones           = length(var.vpc_availability_zones) > 1 ? slice(var.vpc_availability_zones, 0, 2) : var.vpc_availability_zones
   first_two_storage_subnets = length(var.vpc_storage_cluster_private_subnets) > 1 ? slice(var.vpc_storage_cluster_private_subnets, 0, 2) : var.vpc_storage_cluster_private_subnets

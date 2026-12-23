@@ -302,7 +302,7 @@ variable "ces_network_mode" {
 variable "ces_client_cidr_blocks" {
   type        = list(string)
   default     = []
-  description = "CIDR blocks of NFS clients allowed to reach the CES IPs."
+  description = "CIDR blocks of NFS and S3 clients allowed to reach the CES IPs."
 }
 
 variable "protocol_instance_type" {
