@@ -344,7 +344,7 @@ variable "ces_network_mode" {
 variable "ces_client_cidr_blocks" {
   type        = list(string)
   default     = []
-  description = "Extra NFS client CIDR blocks (e.g. VPN, Transit Gateway). Storage and protocol subnets are always allowed."
+  description = "Extra NFS and S3 client CIDR blocks (e.g. VPN, Transit Gateway). Storage and protocol subnets are always allowed."
 }
 
 variable "remote_cluster_cidr_blocks" {

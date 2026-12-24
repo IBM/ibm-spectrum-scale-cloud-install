@@ -121,7 +121,7 @@ The following steps will provision IBM Cloud resources (compute and storage inst
 | <a name="input_vpc_id"></a> [vpc_id](#input_vpc_id) | VPC id were to deploy the bastion. | `string` |
 | <a name="input_vpc_region"></a> [vpc_region](#input_vpc_region) | IBM Cloud region where resources will be provisioned. Example: us-south. | `string` |
 | <a name="input_boot_disk_type"></a> [boot_disk_type](#input_boot_disk_type) | Boot disk type for all cluster instances. | `string` |
-| <a name="input_ces_client_cidr_blocks"></a> [ces_client_cidr_blocks](#input_ces_client_cidr_blocks) | CIDR blocks of NFS clients allowed to reach the CES IPs. | `list(string)` |
+| <a name="input_ces_client_cidr_blocks"></a> [ces_client_cidr_blocks](#input_ces_client_cidr_blocks) | CIDR blocks of NFS and S3 clients allowed to reach the CES IPs. | `list(string)` |
 | <a name="input_ces_ip_cidr"></a> [ces_ip_cidr](#input_ces_ip_cidr) | IPv4 range for CES IPs. Must not overlap the VPC address prefixes. | `string` |
 | <a name="input_ces_ips_per_node"></a> [ces_ips_per_node](#input_ces_ips_per_node) | Number of CES IPs per protocol node, taken from ces_ip_cidr. | `number` |
 | <a name="input_ces_network_mode"></a> [ces_network_mode](#input_ces_network_mode) | CES network deployment mode. 'same_account': CES NICs in the protocol subnets, with CES IPs routed to them in every zone. 'cross_account': protocol nodes with a single NIC and no CES network setup. | `string` |

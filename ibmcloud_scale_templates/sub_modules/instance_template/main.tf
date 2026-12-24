@@ -141,6 +141,20 @@ module "protocol_nfs_ingress_security_rule" {
   )
 }
 
+# Allow S3 clients to reach the CES IPs
+module "protocol_s3_ingress_security_rule" {
+  source            = "../../../resources/ibmcloud/security/security_rule"
+  enable_rule       = local.ces_same_account
+  security_group_id = module.protocol_security_group.sec_group_id
+  sg_direction      = "inbound"
+  remote_ip_addr    = var.ces_client_cidr_blocks
+  rules = [{
+    protocol = "tcp"
+    port_min = local.s3_port
+    port_max = local.s3_port
+  }]
+}
+
 module "protocol_cluster_egress_security_rule" {
   source             = "../../../resources/ibmcloud/security/security_allow_all"
   enable_rule        = local.ces_same_account

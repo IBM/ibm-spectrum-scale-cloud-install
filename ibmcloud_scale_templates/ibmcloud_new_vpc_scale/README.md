@@ -33,14 +33,14 @@ The following steps will provision IBM Cloud resources (*new vpc, bastion/VPC-pe
 
     **Protocol (CES) Networking:**
 
-    Protocol nodes have two NICs: the primary NIC (storage subnet) for GPFS traffic and the CES NIC (protocol subnet) for NFS clients.
+    Protocol nodes have two NICs: the primary NIC (storage subnet) for GPFS traffic and the CES NIC (protocol subnet) for NFS and S3 clients.
 
     - `ces_ip_cidr` - Range for CES IPs, e.g. `10.250.0.0/26`. Must not overlap the VPC or any subnet. Each CES IP is routed to its protocol node in every zone.
     - `ces_ips_per_node` - CES IPs per protocol node (default 2). CES IPs x zones must not exceed 200 (routing table quota).
     - `vpc_protocol_private_subnets_cidr_blocks` - Required for protocol nodes.
-    - `ces_client_cidr_blocks` - Extra NFS client ranges (VPN, Transit Gateway, Direct Link). Storage and protocol subnets are always allowed.
+    - `ces_client_cidr_blocks` - Extra NFS and S3 client ranges (VPN, Transit Gateway, Direct Link). Storage and protocol subnets are always allowed.
 
-    NFS clients mount the `ces_dns_name` output. The CES NIC allows IP spoofing, so the API key needs the IAM **IP Spoofing Operator** role.
+    NFS clients mount the `ces_dns_name` output, and S3 clients use it on port 6443 (HTTPS). The CES NIC allows IP spoofing, so the API key needs the IAM **IP Spoofing Operator** role.
 
     CES failover: Terraform creates the CES routes. When CES moves a CES IP, its callout on the node taking the IP over updates the next hop of that IP's routes in every zone; it does not delete them. Protocol nodes share one Trusted Profile (`ces_trusted_profile_id` output) with Editor on this VPC, which the callout uses through the instance metadata service. To create it, the API key needs Administrator on IAM Identity Service and on VPC Infrastructure Services. The profile is linked when a protocol node is created; Terraform does not change existing protocol nodes.
 
@@ -136,7 +136,7 @@ The following steps will provision IBM Cloud resources (*new vpc, bastion/VPC-pe
 | <a name="input_bastion_public_key"></a> [bastion_public_key](#input_bastion_public_key) | SSH public key content for the bastion host. Required when enable_bastion is true. | `string` |
 | <a name="input_bastion_vsi_profile"></a> [bastion_vsi_profile](#input_bastion_vsi_profile) | IBM Cloud VSI profile (instance type) for bastion host. | `string` |
 | <a name="input_boot_disk_type"></a> [boot_disk_type](#input_boot_disk_type) | Boot disk profile/type for all cluster instances (e.g., general-purpose, 5iops-tier, 10iops-tier). | `string` |
-| <a name="input_ces_client_cidr_blocks"></a> [ces_client_cidr_blocks](#input_ces_client_cidr_blocks) | Extra NFS client CIDR blocks (e.g. VPN, Transit Gateway). Storage and protocol subnets are always allowed. | `list(string)` |
+| <a name="input_ces_client_cidr_blocks"></a> [ces_client_cidr_blocks](#input_ces_client_cidr_blocks) | Extra NFS and S3 client CIDR blocks (e.g. VPN, Transit Gateway). Storage and protocol subnets are always allowed. | `list(string)` |
 | <a name="input_ces_ip_cidr"></a> [ces_ip_cidr](#input_ces_ip_cidr) | IPv4 range for CES (Cluster Export Services) IPs, e.g. 10.250.0.0/26. Must not overlap vpc_cidr_block or any subnet. Required when ces_network_mode is 'same_account' and total_protocol_instances is greater than 0. | `string` |
 | <a name="input_ces_ips_per_node"></a> [ces_ips_per_node](#input_ces_ips_per_node) | Number of CES IPs per protocol node, taken from ces_ip_cidr. | `number` |
 | <a name="input_ces_network_mode"></a> [ces_network_mode](#input_ces_network_mode) | CES network deployment mode. 'same_account': CES NICs in the protocol subnets, with CES IPs routed to them in every zone. 'cross_account': protocol nodes with a single NIC and no CES network setup. | `string` |
